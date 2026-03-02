@@ -7,29 +7,39 @@ A production-ready Spring Boot 4 microservice for managing Kafka connectors.
 - **Java 21**
 - **Spring Boot 4.0.3**
 - **Maven**
-- **Springdoc OpenAPI 3.0.1** (Swagger UI)
+- **Springdoc OpenAPI 3.0.0** (Swagger UI)
+- **Spring Kafka** (Admin Client)
 
 ## Project Structure
 
 ```
 src/main/java/com/kafka/connector/
 ├── KafkaConnectorServiceApplication.java   # Entry point
-├── config/                                  # Configuration beans
-│   └── OpenApiConfig.java
-├── controller/                              # REST controllers
-│   └── HealthController.java
-├── exception/                               # Global error handling
-│   └── GlobalExceptionHandler.java
-├── model/                                   # DTOs
-│   └── PingResponse.java
-└── service/                                 # Business logic
-    └── HealthService.java
+├── config/
+│   ├── KafkaAdminConfig.java               # AdminClient & KafkaAdmin beans
+│   ├── KafkaHealthIndicator.java           # Kafka actuator health check
+│   └── OpenApiConfig.java                  # Swagger configuration
+├── controller/
+│   ├── HealthController.java               # GET /api/health/ping
+│   └── KafkaTopicController.java           # Kafka topic management endpoints
+├── exception/
+│   ├── GlobalExceptionHandler.java         # ProblemDetail error handling
+│   └── TopicAlreadyExistsException.java
+├── model/
+│   ├── CreateTopicRequest.java             # Topic creation DTO
+│   ├── CreateTopicResponse.java
+│   ├── PingResponse.java
+│   └── TopicExistsResponse.java
+└── service/
+    ├── HealthService.java
+    └── KafkaTopicService.java              # Topic admin operations
 ```
 
 ## Prerequisites
 
 - Java 21+
 - Maven 3.9+
+- Apache Kafka (running locally or accessible via `KAFKA_BOOTSTRAP_SERVERS`)
 
 ## Running Locally
 
@@ -51,7 +61,9 @@ The service starts on port **8080** by default.
 | Endpoint | Description |
 |---|---|
 | `GET /api/health/ping` | Service health check |
-| `GET /actuator/health` | Actuator health (liveness/readiness) |
+| `POST /api/kafka/topics` | Create a Kafka topic |
+| `GET /api/kafka/topics/{name}/exists` | Check if a topic exists |
+| `GET /actuator/health` | Actuator health (includes Kafka) |
 | `GET /actuator/health/liveness` | Kubernetes liveness probe |
 | `GET /actuator/health/readiness` | Kubernetes readiness probe |
 | `GET /swagger-ui.html` | Swagger UI |
@@ -67,6 +79,9 @@ Environment variables for customization:
 | `LOG_LEVEL_ROOT` | `INFO` | Root log level |
 | `LOG_LEVEL_APP` | `INFO` | Application log level |
 | `ACTUATOR_HEALTH_DETAILS` | `when-authorized` | Health endpoint detail visibility |
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka broker addresses |
+| `KAFKA_CLIENT_ID` | `kafka-connector-service` | Kafka client identifier |
+| `KAFKA_ADMIN_TIMEOUT_MS` | `5000` | Admin operation timeout (ms) |
 
 ## Kubernetes Probes
 

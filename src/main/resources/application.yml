@@ -5,6 +5,13 @@ spring:
   application:
     name: kafka-connector-service
 
+# Kafka
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  client-id: ${KAFKA_CLIENT_ID:kafka-connector-service}
+  admin:
+    timeout-ms: ${KAFKA_ADMIN_TIMEOUT_MS:5000}
+
 # Actuator
 management:
   endpoints:
